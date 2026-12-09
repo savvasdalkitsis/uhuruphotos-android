@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.viewinterop.AndroidView
 import com.savvasdalkitsis.uhuruphotos.foundation.map.api.model.MapOptions
+import com.savvasdalkitsis.uhuruphotos.foundation.map.api.ui.MapUnavailable
 import com.savvasdalkitsis.uhuruphotos.foundation.map.api.ui.MapViewScope
 import com.savvasdalkitsis.uhuruphotos.foundation.theme.api.LocalThemeMode
 
@@ -45,11 +46,16 @@ fun MapLibreMapView(
         onMapClick = onMapClick,
     )
     val createMapView = LocalMapLibreViewFactory.current
-    AndroidView(
-        modifier = modifier,
-        factory = { context -> createMapView(context, setup) },
-        onRelease = View::releaseMapLifecycle,
-    )
+    val availability = LocalMapLibreAvailability.current
+    if (availability.isAvailable) {
+        AndroidView(
+            modifier = modifier,
+            factory = { context -> availability.createOr({ View(context) }) { createMapView(context, setup) } },
+            onRelease = View::releaseMapLifecycle,
+        )
+    } else {
+        MapUnavailable(modifier)
+    }
     content?.invoke(mapViewState)
 }
 

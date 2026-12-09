@@ -17,6 +17,8 @@ dependencies {
             libs.androidx.compose.material3,
             libs.androidx.compose.ui,
             libs.androidx.startup,
+            project(":foundation:log:api"),
+            project(":foundation:strings:api"),
     )
     testImplementation(
             libs.bundles.test,

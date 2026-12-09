@@ -15,10 +15,12 @@ limitations under the License.
  */
 package com.savvasdalkitsis.uhuruphotos.foundation.map.mapbox.implementation.ui
 
+import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import com.savvasdalkitsis.uhuruphotos.foundation.map.api.model.MapOptions
+import com.savvasdalkitsis.uhuruphotos.foundation.map.api.ui.MapUnavailable
 import com.savvasdalkitsis.uhuruphotos.foundation.map.api.ui.MapViewScope
 import com.savvasdalkitsis.uhuruphotos.foundation.map.mapbox.implementation.initializer.MapBoxSdk
 import com.savvasdalkitsis.uhuruphotos.foundation.theme.api.LocalThemeMode
@@ -40,9 +42,14 @@ internal fun MapBoxMapView(
         onMapClick = onMapClick,
     )
     val createMapView = LocalMapBoxViewFactory.current
-    AndroidView(
-        modifier = modifier,
-        factory = { context -> createMapView(context, setup) },
-    )
+    val availability = LocalMapBoxAvailability.current
+    if (availability.isAvailable) {
+        AndroidView(
+            modifier = modifier,
+            factory = { context -> availability.createOr({ View(context) }) { createMapView(context, setup) } },
+        )
+    } else {
+        MapUnavailable(modifier)
+    }
     content?.invoke(mapViewState)
 }

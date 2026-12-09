@@ -30,6 +30,7 @@ dependencies {
     testImplementation(
             libs.bundles.test,
             libs.bundles.ui.test,
+            project(":foundation:strings:api"),
     )
     ksp libs.autodagger.ksp
     compileOnly(libs.android.sdk.geojson)

@@ -20,6 +20,7 @@ import android.view.View
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.savvasdalkitsis.uhuruphotos.foundation.activity.api.extensions.getActivity
 import com.savvasdalkitsis.uhuruphotos.foundation.map.api.model.MapOptions
+import com.savvasdalkitsis.uhuruphotos.foundation.map.api.ui.MapAvailability
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.maps.MapLibreMap
@@ -43,6 +44,10 @@ internal data class MapLibreMapSetup(
 
 internal val LocalMapLibreViewFactory =
     staticCompositionLocalOf<(Context, MapLibreMapSetup) -> View> { ::createMapLibreMapView }
+
+private val mapLibreAvailability = MapAvailability()
+
+internal val LocalMapLibreAvailability = staticCompositionLocalOf { mapLibreAvailability }
 
 internal fun newMapLibreView(
     context: Context,

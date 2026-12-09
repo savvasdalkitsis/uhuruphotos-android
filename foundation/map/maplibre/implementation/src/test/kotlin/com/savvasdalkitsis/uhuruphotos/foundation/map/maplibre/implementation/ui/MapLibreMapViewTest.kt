@@ -15,19 +15,31 @@ limitations under the License.
  */
 package com.savvasdalkitsis.uhuruphotos.foundation.map.maplibre.implementation.ui
 
+import android.content.Context
+import android.content.res.Resources
 import android.view.View
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.savvasdalkitsis.uhuruphotos.foundation.map.api.model.LatLon
 import com.savvasdalkitsis.uhuruphotos.foundation.map.api.model.MapOptions
+import com.savvasdalkitsis.uhuruphotos.foundation.map.api.ui.MapAvailability
 import com.savvasdalkitsis.uhuruphotos.foundation.map.api.ui.MapViewScope
 import com.savvasdalkitsis.uhuruphotos.foundation.theme.api.LocalThemeMode
 import com.savvasdalkitsis.uhuruphotos.foundation.theme.api.themes.ThemeMode
+import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.PreviewContextConfigurationEffect
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Rule
@@ -45,6 +57,8 @@ class MapLibreMapViewTest {
     private val setups = mutableListOf<MapLibreMapSetup>()
     private var scope: MapViewScope? = null
     private var clicks = 0
+    private var showMap by mutableStateOf(true)
+    private var createMapView: (Context) -> View = ::View
 
     @Test
     fun `sets the map up with the dark basemap in dark mode`() {
@@ -93,17 +107,70 @@ class MapLibreMapViewTest {
         assertSame(state, scope)
     }
 
-    private fun show(themeMode: ThemeMode) {
+    @Test
+    fun `shows that the map is unavailable instead of crashing when maplibre cannot load its native library`() {
         composeRule.setContent {
+            ComposeResourcesContext()
+            CompositionLocalProvider(LocalThemeMode provides ThemeMode.LIGHT_MODE) {
+                MapLibreMapView(
+                    modifier = Modifier,
+                    mapViewState = state,
+                    contentPadding = PaddingValues(),
+                    mapOptions = { this },
+                    onMapClick = {},
+                    content = null,
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Map unavailable on this installation").assertIsDisplayed()
+    }
+
+    @Test
+    fun `shows that the map is unavailable when the map drawables are missing from the install`() {
+        createMapView = { throw Resources.NotFoundException("Resource ID #0x7f08013a") }
+
+        show(ThemeMode.LIGHT_MODE)
+
+        composeRule.onNodeWithText("Map unavailable on this installation").assertIsDisplayed()
+    }
+
+    @Test
+    fun `does not try to create the map again once it was unavailable`() {
+        createMapView = { throw UnsatisfiedLinkError("dlopen failed: library \"libmaplibre.so\" not found") }
+        show(ThemeMode.LIGHT_MODE)
+
+        showMap = false
+        composeRule.waitForIdle()
+        showMap = true
+        composeRule.waitForIdle()
+
+        assertEquals(1, setups.size)
+        composeRule.onNodeWithText("Map unavailable on this installation").assertIsDisplayed()
+    }
+
+    @OptIn(ExperimentalResourceApi::class)
+    @Composable
+    private fun ComposeResourcesContext() {
+        CompositionLocalProvider(LocalInspectionMode provides true) {
+            PreviewContextConfigurationEffect()
+        }
+    }
+
+    private fun show(themeMode: ThemeMode) {
+        val availability = MapAvailability(report = {})
+        composeRule.setContent {
+            ComposeResourcesContext()
             CompositionLocalProvider(
                 LocalThemeMode provides themeMode,
                 LocalDensity provides Density(2f),
+                LocalMapLibreAvailability provides availability,
                 LocalMapLibreViewFactory provides { context, setup ->
                     setups += setup
-                    View(context)
+                    createMapView(context)
                 },
             ) {
-                MapLibreMapView(
+                if (showMap) MapLibreMapView(
                     modifier = Modifier,
                     mapViewState = state,
                     contentPadding = PaddingValues(start = 10.dp, top = 20.dp, end = 30.dp, bottom = 40.dp),

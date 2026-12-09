@@ -184,6 +184,7 @@
     </plurals>
     <string name="maps">Maps</string>
     <string name="map_provider">Provider</string>
+    <string name="map_unavailable">Map unavailable on this installation</string>
     <string name="biometrics">Biometrics</string>
     <string name="biometrics_enroll">Turn on biometrics to use this</string>
     <string name="require_biometrics_for_app_access">Require biometric authentication for app access</string>

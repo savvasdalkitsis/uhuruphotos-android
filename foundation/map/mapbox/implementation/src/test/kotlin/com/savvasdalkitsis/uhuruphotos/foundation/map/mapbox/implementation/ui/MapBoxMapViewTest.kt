@@ -20,15 +20,23 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.startup.StartupException
 import com.mapbox.maps.Style
 import com.savvasdalkitsis.uhuruphotos.foundation.map.api.model.LatLon
 import com.savvasdalkitsis.uhuruphotos.foundation.map.api.model.MapOptions
+import com.savvasdalkitsis.uhuruphotos.foundation.map.api.ui.MapAvailability
 import com.savvasdalkitsis.uhuruphotos.foundation.map.api.ui.MapViewScope
 import com.savvasdalkitsis.uhuruphotos.foundation.map.mapbox.implementation.initializer.MapBoxSdk
 import com.savvasdalkitsis.uhuruphotos.foundation.theme.api.LocalThemeMode
 import com.savvasdalkitsis.uhuruphotos.foundation.theme.api.themes.ThemeMode
 import io.mockk.mockk
+import kotlinx.coroutines.Dispatchers
+import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.PreviewContextConfigurationEffect
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Rule
@@ -87,6 +95,38 @@ class MapBoxMapViewTest {
         assertEquals(Style.MAPBOX_STREETS, mapBoxStyle(isDark = false))
     }
 
+    @Test
+    fun `shows that the map is unavailable instead of crashing when mapbox cannot load its native library`() {
+        val missingNativeLibrary = MapBoxSdk(
+            context = mockk(),
+            load = { throw StartupException(UnsatisfiedLinkError("dlopen failed: library \"libmapbox-common.so\" not found")) },
+            background = Dispatchers.Unconfined,
+        )
+        composeRule.setContent {
+            ComposeResourcesContext()
+            CompositionLocalProvider(LocalThemeMode provides ThemeMode.LIGHT_MODE) {
+                MapBoxMapViewFactory(missingNativeLibrary).CreateMapView(
+                    modifier = Modifier,
+                    mapViewState = state,
+                    mapOptions = { this },
+                    contentPadding = PaddingValues(),
+                    onMapClick = {},
+                    content = null,
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Map unavailable on this installation").assertIsDisplayed()
+    }
+
+    @OptIn(ExperimentalResourceApi::class)
+    @Composable
+    private fun ComposeResourcesContext() {
+        CompositionLocalProvider(LocalInspectionMode provides true) {
+            PreviewContextConfigurationEffect()
+        }
+    }
+
     private fun show(
         themeMode: ThemeMode,
         content: @Composable (MapViewScope.() -> Unit)? = { scope = this },
@@ -94,6 +134,7 @@ class MapBoxMapViewTest {
         composeRule.setContent {
             CompositionLocalProvider(
                 LocalThemeMode provides themeMode,
+                LocalMapBoxAvailability provides MapAvailability(report = {}),
                 LocalMapBoxViewFactory provides { context, setup ->
                     setups += setup
                     View(context)

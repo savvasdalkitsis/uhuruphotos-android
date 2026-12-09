@@ -28,6 +28,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import com.savvasdalkitsis.uhuruphotos.foundation.activity.api.extensions.getActivity
 import com.savvasdalkitsis.uhuruphotos.foundation.map.api.model.LatLon
+import com.savvasdalkitsis.uhuruphotos.foundation.map.api.ui.MapAvailability
 import com.savvasdalkitsis.uhuruphotos.foundation.theme.api.LocalThemeMode
 import com.savvasdalkitsis.uhuruphotos.foundation.theme.api.themes.ThemeMode
 import org.junit.Assert.assertEquals
@@ -56,6 +57,7 @@ class MapLibreMapReleaseTest {
         composeRule.setContent {
             CompositionLocalProvider(
                 LocalThemeMode provides ThemeMode.LIGHT_MODE,
+                LocalMapLibreAvailability provides MapAvailability(report = {}),
                 LocalMapLibreViewFactory provides { context, _ ->
                     lifecycle = context.getActivity()!!.lifecycle as LifecycleRegistry
                     lifecycle.addObserver(mapLifecycle)

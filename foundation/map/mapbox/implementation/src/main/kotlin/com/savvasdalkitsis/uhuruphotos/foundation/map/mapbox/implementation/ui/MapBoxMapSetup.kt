@@ -27,6 +27,7 @@ import com.mapbox.maps.plugin.gestures.gestures
 import com.mapbox.maps.plugin.locationcomponent.location
 import com.mapbox.maps.plugin.scalebar.scalebar
 import com.savvasdalkitsis.uhuruphotos.foundation.map.api.model.MapOptions
+import com.savvasdalkitsis.uhuruphotos.foundation.map.api.ui.MapAvailability
 import com.savvasdalkitsis.uhuruphotos.foundation.map.mapbox.implementation.initializer.MapBoxSdk
 
 internal class MapBoxMapSetup(
@@ -39,6 +40,10 @@ internal class MapBoxMapSetup(
 
 internal val LocalMapBoxViewFactory =
     staticCompositionLocalOf<(Context, MapBoxMapSetup) -> View> { ::createMapBoxMapView }
+
+private val mapBoxAvailability = MapAvailability()
+
+internal val LocalMapBoxAvailability = staticCompositionLocalOf { mapBoxAvailability }
 
 internal fun MapBoxSdk.newMapView(
     context: Context,
