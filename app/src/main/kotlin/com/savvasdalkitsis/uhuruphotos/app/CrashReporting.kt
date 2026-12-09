@@ -19,11 +19,13 @@ import android.app.Application
 import android.content.Context
 import com.bugsnag.android.Bugsnag
 import com.bugsnag.android.Configuration
+import com.savvasdalkitsis.uhuruphotos.foundation.android.api.install.isMissingSplits
 import saschpe.log4k.Log
 import saschpe.log4k.Logger
 
 internal fun Application.startCrashReporting() {
-    startBugsnag(this, Configuration.load(this), { context, configuration -> Bugsnag.start(context, configuration) })
+    val configuration = Configuration.load(this).apply { tagIncompleteInstalls(isMissingSplits()) }
+    startBugsnag(this, configuration, { context, loaded -> Bugsnag.start(context, loaded) })
 }
 
 internal fun startBugsnag(
