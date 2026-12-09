@@ -10,6 +10,7 @@ dependencies {
             libs.play,
             project(":feature:settings:domain:api"),
             project(":feature:welcome:domain:api"),
+            project(":foundation:android:api"),
             project(":foundation:image:api"),
             project(":foundation:log:api"),
             project(":foundation:preferences:api"),

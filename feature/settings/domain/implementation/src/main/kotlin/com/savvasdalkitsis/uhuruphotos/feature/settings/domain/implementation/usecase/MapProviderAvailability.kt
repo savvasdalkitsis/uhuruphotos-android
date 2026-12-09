@@ -30,7 +30,7 @@ internal class MapProviderAvailability @Inject constructor(
 
     private fun MapProvider.isUsable(): Boolean = when (this) {
         Google -> capabilities.hasGooglePlayServices()
-        MapBox, MapLibre -> capabilities.supportsOpenGlEs3()
+        MapBox, MapLibre -> capabilities.supportsOpenGlEs3() && capabilities.hasNativeMapLibraries()
     }
 }
 

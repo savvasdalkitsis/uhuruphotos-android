@@ -22,6 +22,7 @@ import com.google.android.gms.common.ConnectionResult.SERVICE_VERSION_UPDATE_REQ
 import com.google.android.gms.common.ConnectionResult.SIGN_IN_REQUIRED
 import com.google.android.gms.common.ConnectionResult.SUCCESS
 import com.google.android.gms.common.GoogleApiAvailability
+import com.savvasdalkitsis.uhuruphotos.foundation.android.api.install.isMissingSplits
 import dagger.hilt.android.qualifiers.ApplicationContext
 import se.ansman.dagger.auto.AutoBind
 import javax.inject.Inject
@@ -39,6 +40,8 @@ internal class AndroidMapCapabilities @Inject constructor(
     override fun supportsOpenGlEs3(): Boolean =
         context.getSystemService(ActivityManager::class.java)
             .deviceConfigurationInfo.reqGlEsVersion >= OPEN_GL_ES_3
+
+    override fun hasNativeMapLibraries(): Boolean = !context.isMissingSplits()
 }
 
 private const val OPEN_GL_ES_3 = 0x30000

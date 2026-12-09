@@ -53,14 +53,31 @@ class MapProviderAvailabilityTest {
         }
     }
 
+    @Test
+    fun `falls back from MapLibre to Google when the install is missing the map native libraries`() {
+        assertEquals(Google, resolve(MapLibre, playServices = true, openGlEs3 = true, nativeMapLibraries = false))
+    }
+
+    @Test
+    fun `falls back from MapBox to Google when the install is missing the map native libraries`() {
+        assertEquals(Google, resolve(MapBox, playServices = true, openGlEs3 = true, nativeMapLibraries = false))
+    }
+
+    @Test
+    fun `keeps MapLibre without Play services even when the install is missing the map native libraries`() {
+        assertEquals(MapLibre, resolve(MapLibre, playServices = false, openGlEs3 = true, nativeMapLibraries = false))
+    }
+
     private fun resolve(
         requested: MapProvider,
         playServices: Boolean,
         openGlEs3: Boolean,
+        nativeMapLibraries: Boolean = true,
     ): MapProvider = MapProviderAvailability(
         object : MapCapabilities {
             override fun hasGooglePlayServices() = playServices
             override fun supportsOpenGlEs3() = openGlEs3
+            override fun hasNativeMapLibraries() = nativeMapLibraries
         }
     ).resolve(requested)
 }

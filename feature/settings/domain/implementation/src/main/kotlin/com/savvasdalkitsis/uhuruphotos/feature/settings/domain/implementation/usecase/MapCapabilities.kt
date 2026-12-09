@@ -18,4 +18,5 @@ package com.savvasdalkitsis.uhuruphotos.feature.settings.domain.implementation.u
 internal interface MapCapabilities {
     fun hasGooglePlayServices(): Boolean
     fun supportsOpenGlEs3(): Boolean
+    fun hasNativeMapLibraries(): Boolean
 }
