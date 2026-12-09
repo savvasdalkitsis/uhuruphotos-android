@@ -424,4 +424,6 @@
     <string name="continue_">Continue</string>
     <string name="x_of_x">%1$d of %2$d</string>
     <string name="upload_capability">Upload capability</string>
+    <string name="incomplete_install_title">Incomplete installation</string>
+    <string name="incomplete_install_message">Parts of UhuruPhotos are missing from this installation, so maps and some crash reporting will not work. Please reinstall the app from Google Play, or install the APK from the GitHub releases page.</string>
 </resources>

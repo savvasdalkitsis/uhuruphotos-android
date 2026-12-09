@@ -30,6 +30,7 @@ import com.bugsnag.android.performance.BugsnagPerformance
 import com.bugsnag.android.performance.PerformanceConfiguration
 import com.savvasdalkitsis.uhuruphotos.app.navigation.AppNavigator
 import com.savvasdalkitsis.uhuruphotos.feature.settings.domain.api.usecase.SettingsUseCase
+import com.savvasdalkitsis.uhuruphotos.foundation.android.api.install.isMissingSplits
 import com.savvasdalkitsis.uhuruphotos.foundation.initializer.api.ActivityInitializer
 import com.savvasdalkitsis.uhuruphotos.foundation.launchers.api.onIO
 import com.savvasdalkitsis.uhuruphotos.foundation.log.api.Log
@@ -53,6 +54,7 @@ class AppActivity : FragmentActivity() {
             BugsnagPerformance.start(PerformanceConfiguration.load(this@AppActivity))
         }
         activityInitializer.onCreated(this)
+        val isMissingSplits = isMissingSplits()
         setContent {
             val logging by settingsUseCase.observeLoggingEnabled().collectAsState(initial = false)
             LaunchedEffect(logging) {
@@ -63,6 +65,7 @@ class AppActivity : FragmentActivity() {
                 LocalWindowSize provides windowSizeClass,
             ) {
                 navigator.NavigationTargets()
+                IncompleteInstallNotice(isMissingSplits)
             }
         }
     }
