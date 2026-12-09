@@ -1,0 +1,2 @@
+* Fixed a crash when opening maps on incomplete installations
+* The app now tells you when parts of it are missing and how to reinstall it
